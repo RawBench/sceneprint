@@ -1,0 +1,140 @@
+{
+  "schema": "sceneprint/v3",
+  "title": "Why Cold Kills Phone Batteries",
+  "aspect": "16:9",
+  "style": {
+    "medium": "whiteboard",
+    "bgMode": "clean_solid",
+    "transition": "iris_circle",
+    "textMotion": "elastic_pop",
+    "finish": "clean",
+    "bg": "#13201b",
+    "surface": "#192a23",
+    "ink": "#f3efe3",
+    "muted": "#9ab0a3",
+    "accent": "#f0b429",
+    "fontPair": "hand_marker",
+    "camera": "drift",
+    "fpsFeel": "stepped12"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "verb": "custom_stage",
+      "headline": "Frozen air fools your battery meter",
+      "tag": "SKETCH",
+      "say": "Step into freezing air and a sixty-eight percent battery suddenly drops to five percent.",
+      "triggerWord": "drops",
+      "data": {
+        "caption": "Chemical reaction slows -> sudden voltage sag",
+        "actors": [
+          {
+            "id": "sn",
+            "icon": "snowflake",
+            "label": "-5 C Air",
+            "x": 20,
+            "y": 48,
+            "size": 124,
+            "tone": "accent",
+            "enter": "pop",
+            "onTrigger": "pulse"
+          },
+          {
+            "id": "ph",
+            "icon": "phone",
+            "label": "Your Phone",
+            "x": 48,
+            "y": 48,
+            "size": 128,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "shake"
+          },
+          {
+            "id": "bt",
+            "icon": "battery",
+            "label": "68% -> 5%",
+            "x": 78,
+            "y": 48,
+            "size": 132,
+            "tone": "accent",
+            "enter": "pop",
+            "onTrigger": "glow"
+          }
+        ],
+        "links": [
+          {
+            "from": "sn",
+            "to": "ph",
+            "label": "chills"
+          },
+          {
+            "from": "ph",
+            "to": "bt",
+            "label": "voltage dip",
+            "dashed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "verb": "funnel_bottleneck",
+      "headline": "Cold liquid jams moving ions",
+      "tag": "INSIDE",
+      "say": "Freezing cold thickens the electrolyte gel, creating a traffic jam for lithium ions.",
+      "triggerWord": "traffic",
+      "data": {
+        "sourceLabel": "Ions",
+        "gateLabel": "Cold gel",
+        "outLabel": "Screen",
+        "pressure": 0.88,
+        "badge": "High resistance"
+      }
+    },
+    {
+      "id": "S03",
+      "verb": "donut_split",
+      "headline": "The charge is still inside",
+      "tag": "TRAPPED",
+      "say": "Most of that missing energy is still sitting inside the cell waiting for warm air.",
+      "triggerWord": "waiting",
+      "data": {
+        "centerBig": "64%",
+        "centerSub": "Trapped energy",
+        "segments": [
+          {
+            "label": "Trapped by cold",
+            "value": 64,
+            "highlight": true
+          },
+          {
+            "label": "Already spent",
+            "value": 32
+          },
+          {
+            "label": "Usable now",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "S04",
+      "verb": "spatial_map",
+      "headline": "Fix it without hurting the cell",
+      "tag": "ACTION",
+      "say": "Warm the phone inside your coat first, and never fast-charge a frozen battery.",
+      "triggerWord": "warm",
+      "data": {
+        "nodes": [
+          "Inside coat",
+          "Wait 10 min",
+          "Ions unfreeze",
+          "Safe charge"
+        ],
+        "badge": "Protects cell"
+      }
+    }
+  ]
+}

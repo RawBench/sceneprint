@@ -1,0 +1,20 @@
+{
+  "schema": "sceneprint-style/v1",
+  "name": "Chalkboard Academy",
+  "medium": "whiteboard",
+  "bg": "#12211c",
+  "surface": "#182b24",
+  "ink": "#f4efe2",
+  "muted": "#97b0a2",
+  "accent": "#f0b429",
+  "stageInk": "#f4efe2",
+  "stageMuted": "#97b0a2",
+  "fontPair": "hand_marker",
+  "camera": "drift",
+  "fpsFeel": "stepped12",
+  "grain": 0.44,
+  "bgMode": "clean_solid",
+  "transition": "iris_circle",
+  "textMotion": "elastic_pop",
+  "finish": "clean"
+}

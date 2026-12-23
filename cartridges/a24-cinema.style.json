@@ -1,0 +1,20 @@
+{
+  "schema": "sceneprint-style/v1",
+  "name": "A24 Cinema Essay",
+  "medium": "cinema",
+  "bg": "#0c0a09",
+  "surface": "#171412",
+  "ink": "#f4eee3",
+  "muted": "#9c9284",
+  "accent": "#d99b43",
+  "stageInk": "#f4eee3",
+  "stageMuted": "#9c9284",
+  "fontPair": "italic_press",
+  "camera": "drift",
+  "fpsFeel": "smooth30",
+  "grain": 0.36,
+  "bgMode": "studio_radial",
+  "transition": "flip_3d",
+  "textMotion": "glide_minimal",
+  "finish": "cinema_bars"
+}

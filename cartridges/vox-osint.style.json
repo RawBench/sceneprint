@@ -1,0 +1,20 @@
+{
+  "schema": "sceneprint-style/v1",
+  "name": "Vox OSINT Radar",
+  "medium": "desk",
+  "bg": "#141715",
+  "surface": "#f2ece0",
+  "ink": "#181613",
+  "muted": "#5c554b",
+  "accent": "#e04f16",
+  "stageInk": "#f5f0e6",
+  "stageMuted": "#a6a194",
+  "fontPair": "editorial_serif",
+  "camera": "spring",
+  "fpsFeel": "smooth30",
+  "grain": 0.38,
+  "bgMode": "topo_contours",
+  "transition": "camera_glide",
+  "textMotion": "word_stagger",
+  "finish": "halftone_print"
+}

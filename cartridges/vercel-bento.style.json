@@ -1,0 +1,20 @@
+{
+  "schema": "sceneprint-style/v1",
+  "name": "Vercel Bento Launch",
+  "medium": "saas",
+  "bg": "#080a0e",
+  "surface": "#11151d",
+  "ink": "#f5f7fb",
+  "muted": "#8c97a9",
+  "accent": "#06b6d4",
+  "stageInk": "#f5f7fb",
+  "stageMuted": "#8c97a9",
+  "fontPair": "clean_inter",
+  "camera": "spring",
+  "fpsFeel": "smooth30",
+  "grain": 0.08,
+  "bgMode": "aurora_mesh",
+  "transition": "zoom_through",
+  "textMotion": "word_stagger",
+  "finish": "clean"
+}

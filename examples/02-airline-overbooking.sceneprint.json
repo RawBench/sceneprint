@@ -1,0 +1,320 @@
+{
+  "schema": "sceneprint/v3",
+  "title": "Why Airlines Sell Seats Twice",
+  "aspect": "16:9",
+  "style": {
+    "medium": "desk",
+    "bgMode": "archival_mat",
+    "transition": "camera_glide",
+    "textMotion": "glide_minimal",
+    "finish": "halftone_print",
+    "bg": "#1c1814",
+    "surface": "#f3ede1",
+    "ink": "#181512",
+    "muted": "#5d554a",
+    "accent": "#d9480f",
+    "fontPair": "editorial_serif",
+    "camera": "spring",
+    "fpsFeel": "smooth30"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "verb": "desk_collage",
+      "headline": "Overselling is legal by design",
+      "tag": "EXHIBIT A",
+      "say": "Airlines legally sell more tickets than seats because federal rules expect empty spots.",
+      "triggerWord": "legally",
+      "data": {
+        "items": [
+          {
+            "title": "U.S. DOT · 14 CFR Part 250",
+            "text": "Overbooking is legally permitted on scheduled flights when airlines expect no-shows.",
+            "highlight": "legally permitted"
+          },
+          {
+            "title": "Gate Manifest · Flight 418",
+            "text": "186 tickets issued for 178 physical cabin seats. Expected no-shows: 9.",
+            "highlight": "186 tickets issued"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "verb": "custom_stage",
+      "headline": "Twelve seats, fourteen show up",
+      "tag": "EXHIBIT B",
+      "say": "When everyone actually arrives at the gate, two passengers have nowhere to sit.",
+      "triggerWord": "two",
+      "data": {
+        "caption": "Every seat claimed · overflow hits the last check-ins",
+        "actors": [
+          {
+            "id": "s1",
+            "icon": "seat",
+            "label": "1A",
+            "x": 16,
+            "y": 34,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s2",
+            "icon": "seat",
+            "label": "1B",
+            "x": 28,
+            "y": 34,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s3",
+            "icon": "seat",
+            "label": "1C",
+            "x": 40,
+            "y": 34,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s4",
+            "icon": "seat",
+            "label": "1D",
+            "x": 52,
+            "y": 34,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s5",
+            "icon": "seat",
+            "label": "2A",
+            "x": 16,
+            "y": 54,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s6",
+            "icon": "seat",
+            "label": "2B",
+            "x": 28,
+            "y": 54,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s7",
+            "icon": "seat",
+            "label": "2C",
+            "x": 40,
+            "y": 54,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s8",
+            "icon": "seat",
+            "label": "2D",
+            "x": 52,
+            "y": 54,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s9",
+            "icon": "seat",
+            "label": "3A",
+            "x": 16,
+            "y": 74,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s10",
+            "icon": "seat",
+            "label": "3B",
+            "x": 28,
+            "y": 74,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s11",
+            "icon": "seat",
+            "label": "3C",
+            "x": 40,
+            "y": 74,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "s12",
+            "icon": "seat",
+            "label": "3D",
+            "x": 52,
+            "y": 74,
+            "size": 78,
+            "tone": "ink",
+            "enter": "pop",
+            "onTrigger": "none"
+          },
+          {
+            "id": "u1",
+            "icon": "user",
+            "label": "Bumped #1",
+            "x": 76,
+            "y": 42,
+            "size": 96,
+            "tone": "accent",
+            "enter": "drop",
+            "onTrigger": "shake"
+          },
+          {
+            "id": "u2",
+            "icon": "user",
+            "label": "Bumped #2",
+            "x": 87,
+            "y": 66,
+            "size": 96,
+            "tone": "accent",
+            "enter": "drop",
+            "onTrigger": "shake"
+          },
+          {
+            "id": "w1",
+            "icon": "warning",
+            "label": "OVERSOLD",
+            "x": 65,
+            "y": 54,
+            "size": 80,
+            "tone": "accent",
+            "enter": "pop",
+            "onTrigger": "pulse"
+          }
+        ],
+        "links": [
+          {
+            "from": "w1",
+            "to": "u1",
+            "label": ""
+          },
+          {
+            "from": "w1",
+            "to": "u2",
+            "label": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "verb": "line_chart",
+      "headline": "Why the math still pays off",
+      "tag": "CURVE",
+      "say": "Selling a few extra seats boosts net revenue until rare voucher payouts finally overtake it.",
+      "triggerWord": "boosts",
+      "data": {
+        "unit": "Illustrative flight margin vs oversold %",
+        "source": "Concept curve (illustrative)",
+        "series": [
+          {
+            "label": "0%",
+            "value": 62
+          },
+          {
+            "label": "2%",
+            "value": 78
+          },
+          {
+            "label": "4%",
+            "value": 93,
+            "highlight": true
+          },
+          {
+            "label": "6%",
+            "value": 89
+          },
+          {
+            "label": "8%",
+            "value": 68
+          },
+          {
+            "label": "10%",
+            "value": 38
+          }
+        ],
+        "pinIndex": 2,
+        "pinText": "Sweet spot"
+      }
+    },
+    {
+      "id": "S04",
+      "verb": "quote_cutout",
+      "headline": "Your legal cash right",
+      "tag": "RULE",
+      "say": "If they bump you without volunteers, you can demand direct cash instead of vouchers.",
+      "triggerWord": "cash",
+      "data": {
+        "quote": "Involuntary denied boarding entitles passengers to direct cash payment, not just airline travel credit.",
+        "highlight": "direct cash payment",
+        "source": "DOT Fly Rights Guide",
+        "role": "Public consumer rule"
+      }
+    },
+    {
+      "id": "S05",
+      "verb": "bar_race",
+      "headline": "Check-in time decides who goes",
+      "tag": "ODDS",
+      "say": "Checking in right at twenty-four hours moves you away from the bottom of the bump list.",
+      "triggerWord": "bottom",
+      "data": {
+        "unit": "Relative bump exposure (illustrative)",
+        "orientation": "horizontal",
+        "series": [
+          {
+            "label": "T-24h Online",
+            "value": 12
+          },
+          {
+            "label": "T-12h App",
+            "value": 28
+          },
+          {
+            "label": "Airport Kiosk",
+            "value": 64
+          },
+          {
+            "label": "Last at Gate",
+            "value": 96,
+            "highlight": true
+          }
+        ]
+      }
+    }
+  ]
+}

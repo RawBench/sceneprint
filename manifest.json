@@ -1,0 +1,9 @@
+{
+  "name": "ScenePrint Motion Studio",
+  "short_name": "ScenePrint",
+  "description": "Turn an article into a short animated video in your browser. Free, no account.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0b0e",
+  "theme_color": "#0a0b0e"
+}

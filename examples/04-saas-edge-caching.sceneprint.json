@@ -1,0 +1,206 @@
+{
+  "schema": "sceneprint/v3",
+  "title": "How Edge Caching Cuts Latency 88%",
+  "aspect": "16:9",
+  "style": {
+    "medium": "saas",
+    "bgMode": "aurora_mesh",
+    "transition": "zoom_through",
+    "textMotion": "word_stagger",
+    "finish": "clean",
+    "bg": "#090b0f",
+    "surface": "#12161f",
+    "ink": "#f4f7fb",
+    "muted": "#8d99ae",
+    "accent": "#06b6d4",
+    "fontPair": "clean_inter",
+    "camera": "spring",
+    "fpsFeel": "smooth30"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "verb": "search_bar_type",
+      "headline": "Every slow app starts here",
+      "tag": "SEARCH",
+      "say": "Search why your API feels sluggish and every answer points to distant servers.",
+      "triggerWord": "distant",
+      "data": {
+        "query": "why is my api slow for global users",
+        "engine": "Search",
+        "results": [
+          {
+            "title": "Single origin sits 9,200 km from visitors",
+            "url": "perf.docs/distance",
+            "meta": "Physics adds ~148 ms floor per round-trip"
+          },
+          {
+            "title": "Edge cache hits cut 88% of wait time",
+            "url": "perf.docs/edge-cache",
+            "meta": "Serve JSON from nearest PoP in 18 ms"
+          },
+          {
+            "title": "Stale-while-revalidate avoids spikes",
+            "url": "perf.docs/swr",
+            "meta": "Zero blocking refreshes under load"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "verb": "radar_map",
+      "headline": "Move data closer to users",
+      "tag": "NETWORK",
+      "say": "Replicating read responses to regional edge nodes shrinks every request across the globe.",
+      "triggerWord": "shrinks",
+      "data": {
+        "hubLabel": "Origin",
+        "badge": "42 edge nodes",
+        "nodes": [
+          {
+            "label": "NYC",
+            "x": 24,
+            "y": 38,
+            "ms": "14 ms",
+            "active": true
+          },
+          {
+            "label": "LON",
+            "x": 48,
+            "y": 24,
+            "ms": "18 ms",
+            "active": true
+          },
+          {
+            "label": "FRA",
+            "x": 64,
+            "y": 34,
+            "ms": "19 ms",
+            "active": true
+          },
+          {
+            "label": "TYO",
+            "x": 82,
+            "y": 44,
+            "ms": "22 ms",
+            "active": true
+          },
+          {
+            "label": "SYD",
+            "x": 78,
+            "y": 74,
+            "ms": "26 ms"
+          },
+          {
+            "label": "SAO",
+            "x": 30,
+            "y": 72,
+            "ms": "29 ms"
+          }
+        ]
+      },
+      "transition": "iris_circle"
+    },
+    {
+      "id": "S03",
+      "verb": "bento_grid",
+      "headline": "Built for instant global reads",
+      "tag": "SPECS",
+      "say": "One caching layer hits ninety-four percent efficiency with zero cold starts.",
+      "triggerWord": "ninety-four",
+      "data": {
+        "tiles": [
+          {
+            "title": "Median Latency",
+            "value": "18 ms",
+            "sub": "Down from 148 ms origin round-trip",
+            "icon": "bolt",
+            "highlight": true
+          },
+          {
+            "title": "Hit Ratio",
+            "value": "94%",
+            "sub": "Served straight from edge RAM",
+            "icon": "target"
+          },
+          {
+            "title": "PoP Regions",
+            "value": "42",
+            "sub": "Worldwide replication map",
+            "icon": "compass"
+          },
+          {
+            "title": "Cold Starts",
+            "value": "0 ms",
+            "sub": "Always warm isolate pool",
+            "icon": "shield"
+          }
+        ]
+      },
+      "transition": "flip_3d"
+    },
+    {
+      "id": "S04",
+      "verb": "code_diff",
+      "headline": "Three lines replace the bottleneck",
+      "tag": "DIFF",
+      "say": "Wrap your origin query in an edge lookup and return cached payloads immediately.",
+      "triggerWord": "immediately",
+      "data": {
+        "file": "api/handler.ts",
+        "lang": "ts",
+        "badge": "-88% latency",
+        "lines": [
+          {
+            "type": "ctx",
+            "text": "export async function handle(req: Request) {"
+          },
+          {
+            "type": "del",
+            "text": "  const rows = await db.query(req.url); // 148ms"
+          },
+          {
+            "type": "del",
+            "text": "  return Response.json(rows);"
+          },
+          {
+            "type": "add",
+            "text": "  const hit = await edge.match(req.url);"
+          },
+          {
+            "type": "add",
+            "text": "  if (hit) return hit; // 18ms global edge"
+          },
+          {
+            "type": "add",
+            "text": "  return edge.putAndSend(req, await db.query(req.url));"
+          },
+          {
+            "type": "ctx",
+            "text": "}"
+          }
+        ]
+      },
+      "transition": "glitch_cut"
+    },
+    {
+      "id": "S05",
+      "verb": "split_slider",
+      "headline": "Before vs After Latency",
+      "tag": "RESULT",
+      "say": "Watch global response times drop from one hundred forty-eight down to eighteen milliseconds.",
+      "triggerWord": "eighteen",
+      "data": {
+        "beforeLabel": "ORIGIN ONLY",
+        "afterLabel": "EDGE CACHED",
+        "beforeBig": "148 ms",
+        "afterBig": "18 ms",
+        "beforeSub": "Every user waits on one database",
+        "afterSub": "Instant hit from nearest city",
+        "badge": "88% faster"
+      },
+      "transition": "shutter_slices"
+    }
+  ]
+}

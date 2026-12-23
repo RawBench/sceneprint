@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScenePrint — Blueprint Motion Studio</title>
+  <meta name="description" content="Turn an article into a short animated video in your browser. Free, no account.">
+  <meta property="og:title" content="ScenePrint">
+  <meta property="og:description" content="Turn an article into a short animated video in your browser. Free, no account.">
+  <meta property="og:image" content="https://rawbench.github.io/sceneprint/assets/looks.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="chassis">
+    <!-- ZONE 1: TOP GUIDED 1->2->3->4 FLOW HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-label="ScenePrint">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="15" height="15" rx="2.5" stroke="#ff5a1f" stroke-width="1.6"/>
+            <rect x="4.5" y="4.5" width="4.5" height="9" fill="#ff5a1f"/>
+            <rect x="11" y="4.5" width="2.5" height="4" fill="#edf0f6"/>
+            <rect x="11" y="10.5" width="2.5" height="3" fill="#586174"/>
+          </svg>
+          <span class="brand-name">SCENEPRINT</span>
+        </div>
+        <span class="divider-v"></span>
+        <input id="project-title" class="title-input" type="text" value="Why AI Video Prompts Burn Quotas" aria-label="Project title">
+        <select id="preset-select" class="ctrl-select preset-select" aria-label="Load showcase preset"></select>
+      </div>
+
+      <!-- Guided 4-Step Flow Stepper -->
+      <nav class="flow-stepper" role="tablist" aria-label="Creation workflow">
+        <button type="button" class="flow-step active" data-flow="script" role="tab">
+          <span class="step-num">1</span><span>SCRIPT</span>
+        </button>
+        <span class="step-arrow">›</span>
+        <button type="button" class="flow-step" data-flow="style" role="tab">
+          <span class="step-num">2</span><span>STYLE</span>
+        </button>
+        <span class="step-arrow">›</span>
+        <button type="button" class="flow-step" data-flow="voice" role="tab">
+          <span class="step-num">3</span><span>VOICE</span>
+          <span class="step-tag" id="flow-voice-tag">DRAFT</span>
+        </button>
+        <span class="step-arrow">›</span>
+        <button type="button" class="flow-step export-step" id="btn-export">
+          <span class="step-num">4</span><span>EXPORT MP4</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="seg-group" role="group" aria-label="Aspect ratio">
+          <button type="button" class="seg-btn active" data-aspect="16:9">16:9</button>
+          <button type="button" class="seg-btn" data-aspect="9:16">9:16</button>
+        </div>
+        <button type="button" class="btn-ghost" id="btn-guide-modal" title="30-second quick-start guide">? GUIDE</button>
+        <button type="button" class="btn-ghost" id="btn-share" title="Copy compressed #remix link (zero backend)">Share</button>
+        <button type="button" class="btn-ghost" id="btn-skill-modal" title="Download 1-file Claude Code / Codex SKILL.md">SKILL.md</button>
+      </div>
+    </header>
+
+    <!-- MIDDLE WORKBENCH: LEFT FLOW BAY + CENTER STAGE + RIGHT SCENE INSPECTOR -->
+    <div class="workbench">
+      <!-- ZONE 2: LEFT STUDIO FLOW BAY (WHOLE-PROJECT STEPS 1, 2, 3) -->
+      <aside class="dock dock-left">
+
+        <!-- FLOW PANE 1: SCRIPT -->
+        <section class="flow-pane active" id="flow-script">
+          <div class="flow-pane-head">
+            <span>STEP 1 · SCRIPT &amp; BLUEPRINT</span>
+            <span class="telemetry-mini tabular" id="token-text"></span>
+          </div>
+
+          <nav class="mode-tabs" role="tablist" aria-label="Input workflow mode">
+            <button type="button" class="mode-tab active" data-mode="paste" role="tab">Free AI Paste</button>
+            <button type="button" class="mode-tab" data-mode="ollama" role="tab">Local Ollama</button>
+            <button type="button" class="mode-tab" data-mode="json" role="tab">JSON</button>
+          </nav>
+
+          <!-- Mode 1: AI Paste -->
+          <div class="dock-pane active" id="pane-paste">
+            <div class="panel-block">
+              <div class="block-label">
+                <span>BRIEF ANY FREE AI</span>
+                <select id="brief-len" class="mini-select" aria-label="Target length">
+                  <option value="30">30s · 5 Beats</option>
+                  <option value="45">45s · 6 Beats</option>
+                  <option value="60">60s · 8 Beats</option>
+                </select>
+              </div>
+              <textarea id="brief-topic" class="field-area" rows="2" placeholder="Topic, article, or README paragraph..."></textarea>
+
+              <label class="step1-dna-drop" id="step1-dna-drop" title="Attach any screenshot or logo — palette locks into the prompt">
+                <input type="file" id="step1-dna-input" accept="image/*" hidden>
+                <div id="step1-dna-empty" class="step1-dna-empty">
+                  <span>+ Attach Style Reference Image (Optional)</span>
+                </div>
+                <div id="step1-dna-attached" class="step1-dna-attached" hidden>
+                  <img id="step1-dna-thumb" class="dna-thumb" alt="Attached style reference">
+                  <div class="dna-preview-info">
+                    <div id="step1-dna-meta" class="dna-meta-line">DESK · 14.8:1 AAA</div>
+                    <div id="step1-dna-dots" class="dna-dots"></div>
+                  </div>
+                  <button type="button" id="btn-clear-step1-dna" class="link-btn danger">Clear</button>
+                </div>
+              </label>
+
+              <button type="button" class="btn-secondary full" id="btn-copy-prompt">COPY STORYBOARD PROMPT</button>
+            </div>
+
+            <div class="panel-block">
+              <div class="block-label">
+                <span>PASTE CHATGPT / GEMINI REPLY</span>
+                <span class="badge-mono" id="healer-badge">AUTO-HEAL</span>
+              </div>
+              <textarea id="paste-input" class="field-area code-sm" rows="3" placeholder="Paste reply here (extra prose/fences stripped automatically)..."></textarea>
+              <button type="button" class="btn-accent-soft full" id="btn-build-paste">BUILD TIMELINE FROM REPLY</button>
+              <div class="status-strip" id="paste-status">READY · PASTE ANY BLUEPRINT OR EDIT BELOW</div>
+            </div>
+
+            <div class="panel-block grow-scroll">
+              <div class="block-label">
+                <span>SCRIPT BEAT SHEET</span>
+                <button type="button" class="link-btn" id="btn-add-scene-left">+ ADD BEAT</button>
+              </div>
+              <div id="script-rows" class="script-rows"></div>
+            </div>
+          </div>
+
+          <!-- Mode 2: Local Ollama -->
+          <div class="dock-pane" id="pane-ollama">
+            <div class="panel-block">
+              <div class="block-label">
+                <span>LOCAL RUNTIME</span>
+                <button type="button" class="link-btn" id="btn-probe-ollama">REFRESH</button>
+              </div>
+              <div class="ollama-status-card" id="ollama-status-card">
+                <span class="status-led off" id="ollama-led"></span>
+                <div class="ollama-meta">
+                  <div id="ollama-state-title" class="meta-main">Checking localhost:11434…</div>
+                  <div id="ollama-state-sub" class="meta-sub">Start Ollama first</div>
+                </div>
+              </div>
+              <label class="field-label" for="ollama-model">Model</label>
+              <select id="ollama-model" class="ctrl-select full">
+                <option value="gemma4:12b">gemma4:12b</option>
+              </select>
+            </div>
+
+            <div class="panel-block">
+              <div class="block-label"><span>GENERATE FULL STORYBOARD</span></div>
+              <textarea id="ollama-topic" class="field-area" rows="3" placeholder="e.g., Why container ships changed global prices"></textarea>
+              <button type="button" class="btn-accent-soft full" id="btn-ollama-gen">DIRECT FULL STORYBOARD</button>
+            </div>
+
+            <div class="panel-block grow-scroll">
+              <div class="block-label">
+                <span>REWRITE ACTIVE SCENE ONLY</span>
+                <span class="badge-mono" id="ollama-active-id">S01</span>
+              </div>
+              <input id="ollama-scene-cmd" class="field-input" type="text" placeholder="e.g., make this a tipping scale">
+              <button type="button" class="btn-secondary full" id="btn-ollama-rewrite">UPDATE SCENE IN PLACE</button>
+              <div class="status-strip" id="ollama-log">IDLE · ZERO CLOUD COST</div>
+            </div>
+          </div>
+
+          <!-- Mode 3: JSON Editor -->
+          <div class="dock-pane" id="pane-json">
+            <div class="panel-block grow-flex">
+              <div class="block-label">
+                <span>BLUEPRINT JSON (LIVE)</span>
+                <div class="inline-actions">
+                  <button type="button" class="link-btn" id="btn-copy-json">COPY</button>
+                  <button type="button" class="link-btn" id="btn-dl-json">SAVE</button>
+                </div>
+              </div>
+              <textarea id="json-editor" class="field-area code-editor" spellcheck="false" aria-label="Blueprint JSON editor"></textarea>
+              <button type="button" class="btn-accent-soft full" id="btn-apply-json">VALIDATE &amp; APPLY JSON</button>
+              <div class="lint-box" id="lint-box"></div>
+            </div>
+          </div>
+
+          <div class="flow-footer">
+            <button type="button" class="btn-flow-next full" data-goto-flow="style">NEXT: 2 · VISUAL STYLE →</button>
+          </div>
+        </section>
+
+        <!-- FLOW PANE 2: STYLE & SYNTH MATRIX -->
+        <section class="flow-pane" id="flow-style">
+          <div class="flow-pane-head">
+            <span>STEP 2 · VISUAL STYLE</span>
+            <span class="contrast-badge tabular" id="contrast-badge">14.2:1 AAA</span>
+          </div>
+
+          <div class="flow-scroll">
+            <div class="panel-block">
+              <div class="block-label">
+                <span>6 FILM GRAMMARS</span>
+                <button type="button" class="link-btn accent-link" id="btn-shuffle-style">SHUFFLE LOOK</button>
+              </div>
+              <div class="grammar-grid" role="group" aria-label="Film grammar">
+                <button type="button" class="medium-btn active" data-medium="kinetic">Kinetic Poster</button>
+                <button type="button" class="medium-btn" data-medium="saas">SaaS Bento</button>
+                <button type="button" class="medium-btn" data-medium="desk">Investigative Desk</button>
+                <button type="button" class="medium-btn" data-medium="whiteboard">Live Whiteboard</button>
+                <button type="button" class="medium-btn" data-medium="briefing">Data Briefing</button>
+                <button type="button" class="medium-btn" data-medium="cinema">Cinema Essay</button>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <label class="field-label" for="style-recipe">Smart Recipe (8 Curated Combos)</label>
+              <select id="style-recipe" class="ctrl-select full"></select>
+
+              <label class="drop-dna compact" id="dna-dropzone" title="Drop any screenshot, logo, or reference image to extract palette locally">
+                <input type="file" id="dna-file-input" accept="image/*" hidden>
+                <span class="drop-dna-title">DROP IMAGE → STEAL STYLE DNA</span>
+                <span class="drop-dna-sub" id="dna-status">Local pixel clustering · zero upload</span>
+              </label>
+
+              <div class="swatch-row" id="swatch-row">
+                <label class="swatch-chip"><input type="color" data-swatch="bg"><span>BG</span></label>
+                <label class="swatch-chip"><input type="color" data-swatch="surface"><span>CARD</span></label>
+                <label class="swatch-chip"><input type="color" data-swatch="ink"><span>INK</span></label>
+                <label class="swatch-chip"><input type="color" data-swatch="muted"><span>MUTE</span></label>
+                <label class="swatch-chip"><input type="color" data-swatch="accent"><span>ACC</span></label>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <details class="synth-details" open>
+                <summary class="synth-summary">
+                  <span>CORE SYNTH MATRIX</span>
+                  <span class="synth-badge tabular" id="synth-combo-badge">11,520 COMBOS</span>
+                </summary>
+                <div class="synth-body">
+                  <div class="grid-2">
+                    <div>
+                      <label class="field-label" for="style-bgmode">World Bg</label>
+                      <select id="style-bgmode" class="ctrl-select full"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="style-transition">Cut Transition</label>
+                      <select id="style-transition" class="ctrl-select full"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="style-textmotion">Text Motion</label>
+                      <select id="style-textmotion" class="ctrl-select full"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="style-finish">Lens Finish</label>
+                      <select id="style-finish" class="ctrl-select full"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="style-camera">Camera</label>
+                      <select id="style-camera" class="ctrl-select full">
+                        <option value="spring">Spring</option>
+                        <option value="snappy">Snappy</option>
+                        <option value="drift">Drift</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="style-font">Font Pair</label>
+                      <select id="style-font" class="ctrl-select full"></select>
+                    </div>
+                  </div>
+
+                  <div class="inline-row-between">
+                    <span class="field-label inline-lbl">Motion Cadence</span>
+                    <div class="seg-group" role="group" aria-label="Motion cadence">
+                      <button type="button" class="seg-btn active" data-fps-feel="smooth30">30F Smooth</button>
+                      <button type="button" class="seg-btn" data-fps-feel="stepped12">12F Boil</button>
+                    </div>
+                  </div>
+
+                  <div class="inline-row-between">
+                    <label class="field-label inline-lbl" for="style-grain">Texture <span id="grain-val" class="tabular">16%</span></label>
+                    <div class="inline-actions">
+                      <button type="button" class="link-btn" id="btn-export-style">SAVE .STYLE</button>
+                      <label class="link-btn file-link">LOAD<input type="file" id="style-file-input" accept=".json" hidden></label>
+                    </div>
+                  </div>
+                  <input type="range" id="style-grain" min="0" max="1" step="0.02" value="0.16" class="studio-slider">
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="flow-footer">
+            <button type="button" class="btn-flow-next full" data-goto-flow="voice">NEXT: 3 · VOICE &amp; SOUND →</button>
+          </div>
+        </section>
+
+        <!-- FLOW PANE 3: DEDICATED VOICE & SOUND MASTERING STUDIO -->
+        <section class="flow-pane" id="flow-voice">
+          <div class="flow-pane-head">
+            <span>STEP 3 · VOICE &amp; SOUND</span>
+            <span class="badge-mono" id="voice-bay-status">DRAFT</span>
+          </div>
+
+          <nav class="vsrc-tabs" role="tablist" aria-label="Voice source">
+            <button type="button" class="vsrc-tab active" data-vsrc="ai" role="tab">HD AI</button>
+            <button type="button" class="vsrc-tab" data-vsrc="mic" role="tab">Record Mic</button>
+            <button type="button" class="vsrc-tab" data-vsrc="upload" role="tab">Import File</button>
+            <button type="button" class="vsrc-tab" data-vsrc="none" role="tab">No Voice</button>
+          </nav>
+
+          <div class="flow-scroll">
+            <!-- Sub-pane A: HD AI Voice (Kokoro-82M) -->
+            <div class="vsrc-pane active" id="vsrc-ai">
+              <div class="panel-block">
+                <label class="field-label" for="voice-select">AI Narrator (Curated Grade A–B Voices)</label>
+                <select id="voice-select" class="ctrl-select full"></select>
+
+                <div class="grid-2-uneven">
+                  <button type="button" class="btn-accent-soft" id="btn-synth-voice">BAKE HD VOICE</button>
+                  <button type="button" class="btn-secondary" id="btn-audition-voice">Audition 3s</button>
+                </div>
+
+                <!-- Real-Time Download / Synthesis Progress Card -->
+                <div class="voice-progress-card" id="voice-progress-wrap" hidden>
+                  <div class="vp-row">
+                    <span id="vp-label" class="vp-label">Preparing Kokoro-82M…</span>
+                    <span id="vp-pct" class="vp-pct tabular">0%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" id="vp-fill"></div></div>
+                  <div class="vp-hint" id="vp-hint">Runs locally in browser · first load caches ~92 MB</div>
+                </div>
+              </div>
+
+              <div class="panel-block">
+                <div class="block-label"><span>ANTI-ROBOT VOICE TWEAKS</span></div>
+                <label class="field-label" for="voice-tone">Voice Tone Mastering</label>
+                <select id="voice-tone" class="ctrl-select full"></select>
+
+                <div class="inline-row-between">
+                  <label class="field-label inline-lbl" for="voice-speed">Speaking Speed</label>
+                  <span id="voice-speed-val" class="tabular val-chip">1.04×</span>
+                </div>
+                <input type="range" id="voice-speed" min="0.88" max="1.24" step="0.02" value="1.04" class="studio-slider">
+
+                <div class="inline-row-between">
+                  <label class="field-label inline-lbl" for="voice-gap">Pause Between Scenes</label>
+                  <span id="voice-gap-val" class="tabular val-chip">0.16s</span>
+                </div>
+                <input type="range" id="voice-gap" min="0.06" max="0.48" step="0.02" value="0.16" class="studio-slider">
+              </div>
+            </div>
+
+            <!-- Sub-pane B: Built-in Mic Recorder (Teleprompter) -->
+            <div class="vsrc-pane" id="vsrc-mic">
+              <div class="panel-block">
+                <div class="block-label">
+                  <span>RECORD MODE</span>
+                  <div class="seg-group" role="group" aria-label="Mic record mode">
+                    <button type="button" class="seg-btn active" data-micmode="scene">Per-Scene</button>
+                    <button type="button" class="seg-btn" data-micmode="full">Full Take</button>
+                  </div>
+                </div>
+
+                <div class="teleprompter-card">
+                  <div class="tp-head">
+                    <span class="tp-id" id="tp-scene-id">S01</span>
+                    <div class="inline-actions">
+                      <button type="button" class="link-btn" id="btn-tp-prev">‹ Prev</button>
+                      <button type="button" class="link-btn" id="btn-tp-next">Next ›</button>
+                    </div>
+                  </div>
+                  <div class="tp-say" id="tp-scene-say">Read this line aloud clearly…</div>
+                </div>
+
+                <div class="mic-meter-bar"><div class="mic-meter-fill" id="mic-meter-fill"></div></div>
+                <div class="grid-2">
+                  <button type="button" class="btn-rec" id="btn-mic-toggle">● RECORD SCENE</button>
+                  <button type="button" class="btn-secondary" id="btn-mic-clear">Clear Voice</button>
+                </div>
+                <div class="status-strip" id="mic-status">READY · CLICK RECORD TO SPEAK INTO MIC</div>
+                <div class="rec-badges" id="rec-badges"></div>
+              </div>
+            </div>
+
+            <!-- Sub-pane C: Upload Audio (MP3 / WAV / M4A) -->
+            <div class="vsrc-pane" id="vsrc-upload">
+              <div class="panel-block">
+                <label class="drop-dna tall" id="voice-dropzone" title="Drop ElevenLabs, voice memo, or podcast recording">
+                  <input type="file" id="voice-file-input" accept="audio/*" hidden>
+                  <span class="drop-dna-title">DROP MP3 / WAV / M4A RECORDING</span>
+                  <span class="drop-dna-sub" id="upload-voice-sub">Auto-timed to scenes · mastered into MP4</span>
+                </label>
+                <div class="inline-row-between">
+                  <span class="status-strip grow-strip" id="upload-voice-status">NO FILE LOADED</span>
+                  <button type="button" class="link-btn danger" id="btn-clear-voice-upload">Clear</button>
+                </div>
+                <p class="helper-note">Tip: Use ElevenLabs, your phone memo, or Audacity for studio voice — ScenePrint runs our Broadcast EQ + Compressor automatically.</p>
+              </div>
+            </div>
+
+            <!-- Sub-pane D: No Voice / Draft Preview -->
+            <div class="vsrc-pane" id="vsrc-none">
+              <div class="panel-block">
+                <label class="check-row">
+                  <input type="checkbox" id="chk-draft-tts" checked>
+                  <span>Enable Draft Browser Voice on PLAY (preview-only)</span>
+                </label>
+                <p class="helper-note">Windows/macOS built-in voices can sound robotic and are <strong>not</strong> saved into MP4. Turn off for clean Ambient Bed + Foley only, or switch to <strong>HD AI</strong> / <strong>Record Mic</strong> / <strong>Import File</strong>.</p>
+                <button type="button" class="btn-secondary full" id="btn-clear-voice-all">Reset to Draft / Silent Voice</button>
+              </div>
+            </div>
+
+            <!-- Studio Sound Design Mixer (ALWAYS visible below voice source) -->
+            <div class="panel-block sound-mixer-block">
+              <div class="block-label"><span>STUDIO SOUND DESIGN MIXER</span></div>
+              <label class="field-label" for="sound-bed">Background Ambient Bed</label>
+              <select id="sound-bed" class="ctrl-select full"></select>
+
+              <div class="inline-row-between">
+                <label class="field-label inline-lbl" for="sound-bed-level">Ambient Bed Level</label>
+                <span id="sound-bed-val" class="tabular val-chip">28%</span>
+              </div>
+              <input type="range" id="sound-bed-level" min="0" max="1" step="0.02" value="0.28" class="studio-slider">
+
+              <div class="inline-row-between">
+                <label class="field-label inline-lbl" for="sound-foley-level">Motion Foley SFX</label>
+                <span id="sound-foley-val" class="tabular val-chip">65%</span>
+              </div>
+              <input type="range" id="sound-foley-level" min="0" max="1" step="0.02" value="0.65" class="studio-slider">
+            </div>
+          </div>
+
+          <div class="flow-footer">
+            <button type="button" class="btn-flow-next full" id="btn-voice-to-export">NEXT: 4 · EXPORT MP4 →</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ZONE 3: CENTER STAGE VIEWPORT & TRANSPORT -->
+      <main class="stage-zone">
+        <div class="stage-toolbar">
+          <button type="button" class="look-pill" id="btn-look-pill" title="Click to customize visual style in Step 2">
+            <span class="look-dot"></span>
+            <span id="active-look-text">SAAS BENTO · AURORA MESH · 30F</span>
+          </button>
+          <div class="stage-tools-right">
+            <button type="button" class="tool-toggle shuffle-btn" id="btn-shuffle-combo" title="Roll a fresh harmonious combination of grammar, world, cut, text motion, and finish">Shuffle</button>
+            <button type="button" class="tool-toggle active" id="btn-captions" title="Toggle word-synced captions">CC</button>
+            <button type="button" class="tool-toggle" id="btn-safe-zones" title="Toggle safe-zone overlay">Safe</button>
+            <button type="button" class="tool-toggle" id="btn-aim-spotlight" title="Drag a spotlight focus box over real evidence">Aim Box</button>
+          </div>
+        </div>
+
+        <div class="viewport-well" id="viewport-well">
+          <div class="canvas-bezel" id="canvas-bezel">
+            <span class="reticle tl"></span>
+            <span class="reticle tr"></span>
+            <span class="reticle bl"></span>
+            <span class="reticle br"></span>
+            <canvas id="stage-canvas" width="1920" height="1080"></canvas>
+            <div id="aim-overlay" class="aim-overlay" hidden></div>
+            <div id="stage-hint" class="stage-hint" hidden>Drag box on evidence card to set spotlight focus</div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-left">
+            <button type="button" class="t-btn" id="btn-prev-scene" title="Previous scene">|&lt;</button>
+            <button type="button" class="t-btn" id="btn-step-back" title="Step back 1 frame">-1F</button>
+            <button type="button" class="t-btn play-btn" id="btn-play" title="Play / Pause (Space)">PLAY</button>
+            <button type="button" class="t-btn" id="btn-step-fwd" title="Step forward 1 frame">+1F</button>
+            <button type="button" class="t-btn" id="btn-next-scene" title="Next scene">&gt;|</button>
+            <div class="timecode tabular" id="timecode-readout">00:00:00 <span class="tc-dim">/ 00:24:00</span></div>
+          </div>
+
+          <div class="transport-right">
+            <button type="button" class="audio-status-btn" id="btn-transport-voice" title="Open Step 3 · Voice & Sound Mastering Bay">
+              <span class="asb-dot" id="asb-dot"></span>
+              <span id="asb-text">DRAFT VOICE · WARM BED →</span>
+            </button>
+            <div class="vu-meter" aria-hidden="true">
+              <div class="vu-bar"><div class="vu-fill" id="vu-l"></div></div>
+              <div class="vu-bar"><div class="vu-fill" id="vu-r"></div></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ZONE 4: RIGHT INSPECTOR (100% DEDICATED TO ACTIVE SCENE) -->
+      <aside class="dock dock-right">
+        <div class="flow-pane-head">
+          <span>ACTIVE SCENE · <strong id="insp-scene-id">S01</strong></span>
+          <div class="inline-actions">
+            <button type="button" class="link-btn" id="btn-dup-scene">Duplicate</button>
+            <button type="button" class="link-btn danger" id="btn-del-scene">Delete</button>
+          </div>
+        </div>
+
+        <div class="inspector-section grow-scroll">
+          <label class="field-label" for="insp-say">Spoken Line (click a word chip to lock motion cue)</label>
+          <textarea id="insp-say" class="field-area" rows="2"></textarea>
+          <div id="trigger-chips" class="trigger-chips"></div>
+
+          <label class="field-label" for="insp-headline">Headline</label>
+          <input id="insp-headline" class="field-input" type="text">
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="insp-tag">Kicker</label>
+              <input id="insp-tag" class="field-input full" type="text">
+            </div>
+            <div>
+              <label class="field-label" for="insp-transition">Cut In</label>
+              <select id="insp-transition" class="ctrl-select full"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="insp-callout">Highlight</label>
+              <select id="insp-callout" class="ctrl-select full">
+                <option value="highlighter">Highlighter</option>
+                <option value="circle">Ink Circle</option>
+                <option value="magnifier">Focus Frame</option>
+                <option value="bracket">CAD Bracket</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="insp-quick-verb">Shot ID</label>
+              <input id="insp-quick-verb" class="field-input full code-sm" type="text" readonly>
+            </div>
+          </div>
+
+          <div class="block-label shot-picker-hdr">
+            <span>VISUAL SHOT (25 TYPES)</span>
+          </div>
+          <div class="cat-tabs" role="tablist" aria-label="Shot category">
+            <button type="button" class="cat-tab active" data-cat="hooks">Hooks</button>
+            <button type="button" class="cat-tab" data-cat="modern">Modern</button>
+            <button type="button" class="cat-tab" data-cat="charts">Charts</button>
+            <button type="button" class="cat-tab" data-cat="proof">Proof</button>
+            <button type="button" class="cat-tab" data-cat="diagrams">Diagrams</button>
+          </div>
+          <div class="verb-grid" id="verb-grid" aria-label="Visual shot type"></div>
+
+          <div id="verb-payload-fields" class="payload-fields"></div>
+
+          <div id="proof-slot-wrap" class="proof-slot-wrap">
+            <div class="block-label"><span>YOUR PHOTO OR SCREENSHOT</span></div>
+            <label class="drop-dna compact" id="proof-dropzone">
+              <input type="file" id="proof-file-input" accept="image/*" hidden>
+              <span class="drop-dna-title" id="proof-slot-label">Add a photo or screenshot</span>
+            </label>
+            <button type="button" class="link-btn" id="btn-photo-frame" hidden></button>
+            <button type="button" class="link-btn" id="btn-clear-proof" hidden>Remove attached image</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ZONE 5: BOTTOM MULTI-TRACK NLE TIMELINE -->
+    <footer class="timeline-dock">
+      <div class="timeline-header">
+        <span class="tl-title">MULTI-TRACK TIMELINE</span>
+        <span class="tl-info tabular" id="tl-summary">5 SCENES · 24.0s · 30 FPS LOCKED</span>
+        <div class="tl-right">
+          <span class="gate-badge pass" id="gate-badge">VARIETY GATE: PASS</span>
+          <button type="button" class="link-btn" id="btn-add-scene-tl">+ SCENE</button>
+        </div>
+      </div>
+
+      <div class="timeline-body" id="timeline-body">
+        <div class="tl-labels">
+          <div class="tl-ruler-spacer">TC</div>
+          <div class="tl-track-lbl">V1 · SCENES</div>
+          <div class="tl-track-lbl" id="tl-a1-label">A1 · DRAFT + BED</div>
+          <div class="tl-track-lbl">CAM · FOLEY</div>
+        </div>
+        <div class="tl-scroll" id="tl-scroll">
+          <div class="tl-ruler" id="tl-ruler"></div>
+          <div class="tl-track" id="track-v1"></div>
+          <div class="tl-track tl-wave-track" id="track-a1">
+            <canvas id="wave-canvas"></canvas>
+            <div id="cue-diamonds"></div>
+          </div>
+          <div class="tl-track tl-cam-track" id="track-cam"></div>
+          <div class="playhead" id="playhead"><div class="playhead-cap"></div></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div class="modal-backdrop" id="export-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>STEP 4 · WEBCODECS MP4 EXPORT</span>
+        <button type="button" class="link-btn" id="btn-close-export">CLOSE</button>
+      </div>
+      <div class="export-voice-notice" id="export-voice-notice" hidden>
+        <div class="evn-text">Exporting with <strong>Ambient Bed + Foley</strong> (draft OS voice is preview-only). Want human-quality narration inside the MP4?</div>
+        <button type="button" class="btn-accent-soft" id="btn-open-voice-from-export">Open Step 3 · Voice</button>
+      </div>
+      <div class="export-progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="export-fill"></div></div>
+        <div class="export-label tabular" id="export-label">Ready to encode…</div>
+      </div>
+      <video id="export-preview" class="export-preview" controls hidden></video>
+      <div class="export-stats tabular" id="export-stats" hidden></div>
+      <div class="modal-actions">
+        <a id="export-download" class="btn-export" download="sceneprint.mp4" hidden>DOWNLOAD MP4</a>
+        <button type="button" class="btn-secondary" id="btn-cancel-export">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK-START GUIDE MODAL -->
+  <div class="modal-backdrop" id="guide-modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <span>QUICK-START GUIDE · 4-STEP STUDIO FLOW</span>
+        <button type="button" class="link-btn" id="btn-close-guide">CLOSE</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-col">
+          <div class="guide-step">1 · SCRIPT</div>
+          <p>Start with a showcase film or paste a 25-line JSON reply from free ChatGPT/Gemini. Power users can switch to <strong>Local Ollama</strong> or drop <strong>SKILL.md</strong> into Claude Code.</p>
+          <p class="guide-meta">Edit any scene's spoken line &amp; cue words on the right.</p>
+        </div>
+        <div class="guide-col">
+          <div class="guide-step">2 · STYLE</div>
+          <p>Pick a <strong>Film Grammar</strong>, select a <strong>Smart Recipe</strong>, or drop one image to extract its palette. Open <strong>Core Synth Matrix</strong> for all <strong>11,520 combos</strong>.</p>
+          <p class="guide-meta">WCAG AA+ contrast lock &amp; .style.json cartridges.</p>
+        </div>
+        <div class="guide-col">
+          <div class="guide-step">3 · VOICE → 4 · EXPORT</div>
+          <p>Bake <strong>HD AI Voice</strong> (with live MB/% bar + warm EQ), record your own voice on the <strong>Mic Teleprompter</strong>, or import an MP3. Then export locked <strong>30.0 fps MP4</strong>.</p>
+          <p class="guide-meta">Ambient studio bed + tactile foley included locally.</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-export" id="btn-guide-done">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILL.MD MODAL -->
+  <div class="modal-backdrop" id="skill-modal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <span>CLAUDE CODE / CODEX SKILL · SKILL.MD</span>
+        <button type="button" class="link-btn" id="btn-close-skill">CLOSE</button>
+      </div>
+      <p class="modal-note">Drop this file into <code>~/.claude/skills/sceneprint/SKILL.md</code> so your coding agent writes a ~430-token JSON blueprint instead of 2,000+ lines of fragile React animation code.</p>
+      <pre class="skill-pre" id="skill-preview"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-copy-skill">COPY SKILL.MD</button>
+        <button type="button" class="btn-export" id="btn-dl-skill">DOWNLOAD SKILL.MD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSIC DEFERRED SCRIPTS (file:// AND GitHub Pages compatible) -->
+  <script defer src="./vendor/mp4-muxer.js"></script>
+  <script defer src="./src/actors.js"></script>
+  <script defer src="./src/schema-healer.js"></script>
+  <script defer src="./src/presets.js"></script>
+  <script defer src="./src/style-dna.js"></script>
+  <script defer src="./src/mediums.js"></script>
+  <script defer src="./src/verbs.js"></script>
+  <script defer src="./src/voice-and-sfx.js"></script>
+  <script defer src="./src/mp4-exporter.js"></script>
+  <script defer src="./src/app.js"></script>
+</body>
+</html>
