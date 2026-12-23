@@ -424,12 +424,13 @@
     return `${audioMode}:${masterAudioBuffer ? masterAudioBuffer.length : 0}:${project.totalDurationSec}:${voiceConfig.tonePreset}:${voiceConfig.foleyLevel}:${voiceConfig.bedPreset}:${voiceConfig.bedLevel}:${scenesSig}`;
   }
 
-  // AAC can overshoot the samples it was given, so the loudest peak stays 1.9 dB under full scale.
-  function keepBelowClipping(buffer) {
+  // A film with a voice is lifted to a normal listening level. AAC can overshoot, so peaks stay 1.9 dB under full scale.
+  function setLevel(buffer, hasVoice) {
     let peak = 0;
     for (let c = 0; c < buffer.numberOfChannels; c++) for (const v of buffer.getChannelData(c)) if (Math.abs(v) > peak) peak = Math.abs(v);
-    if (peak <= 0.8) return;
-    for (let c = 0; c < buffer.numberOfChannels; c++) { const ch = buffer.getChannelData(c); for (let i = 0; i < ch.length; i++) ch[i] *= 0.8 / peak; }
+    if (!peak || (peak <= 0.8 && !hasVoice)) return;
+    const gain = Math.min(4, 0.8 / peak);
+    for (let c = 0; c < buffer.numberOfChannels; c++) { const ch = buffer.getChannelData(c); for (let i = 0; i < ch.length; i++) ch[i] *= gain; }
   }
 
   async function renderMasterMix(project, forceRebuild) {
@@ -466,7 +467,7 @@
     });
 
     const rendered = await offCtx.startRendering();
-    keepBelowClipping(rendered);
+    setLevel(rendered, Boolean(masterAudioBuffer));
     cachedMasterMix = rendered;
     cachedMixKey = key;
     return rendered;
@@ -508,6 +509,12 @@
       }
     }
     return out;
+  }
+
+  // Kokoro's first samples can be garbage, up to millions of times full scale. Speech starts well after them.
+  function cleanModelAudio(samples, sr) {
+    const lead = Math.floor(sr * 0.01);
+    return samples.map((v, i) => (i < lead || !(Math.abs(v) <= 1) ? 0 : v));
   }
 
   function trimSilenceSamples(samples, sr) {
@@ -627,7 +634,7 @@
     const text = humanizeForSpeech(sampleText || 'Compact blueprints render locked thirty frames per second right inside your browser.');
     const out = await tts.generate(text, { voice: voiceConfig.voiceId, speed: voiceConfig.speed });
     const sr = out.sampling_rate || 24000;
-    const trimmed = trimSilenceSamples(out.audio, sr);
+    const trimmed = trimSilenceSamples(cleanModelAudio(out.audio, sr), sr);
     const offCtx = new OfflineAudioContext(2, Math.max(1, trimmed.length), sr);
     const rawBuf = offCtx.createBuffer(1, trimmed.length, sr);
     rawBuf.getChannelData(0).set(trimmed);
@@ -666,7 +673,7 @@
       emit({ phase: 'synth', pct, label: `Synthesizing scene ${i + 1} / ${n} (${kokoroDevice.toUpperCase()})…` });
       const out = await tts.generate(humanizeForSpeech(sc.say), { voice: voiceConfig.voiceId, speed: voiceConfig.speed });
       const sr = out.sampling_rate || 24000;
-      sceneClipMap[i] = { samples: trimSilenceSamples(out.audio, sr), sr };
+      sceneClipMap[i] = { samples: trimSilenceSamples(cleanModelAudio(out.audio, sr), sr), sr };
     }
 
     audioMode = 'kokoro';

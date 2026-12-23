@@ -191,9 +191,9 @@
     } else if (cfg.draftOsTts) {
       tag.textContent = 'DRAFT'; tag.className = 'step-tag';
       bay.textContent = 'DRAFT';
-      lbl.textContent = 'A1 · DRAFT + BED';
+      lbl.textContent = 'A1 · PREVIEW';
       dot.className = 'asb-dot';
-      txt.textContent = `DRAFT VOICE · ${bedShort} →`;
+      txt.textContent = 'PREVIEW VOICE · NOT IN YOUR FILE →';
     } else {
       tag.textContent = 'BED'; tag.className = 'step-tag';
       bay.textContent = 'BED + FOLEY';

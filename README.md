@@ -27,11 +27,11 @@ You can also drop in a picture and ScenePrint will take its colours.
 
 ## Add a voice
 
-The voice you hear at first is only a preview and isn't saved in the video. Open **Voice** and choose one of these.
+The robot voice you hear at first is your browser reading along. It's only a preview and isn't saved in the video. Open **Voice** and choose one of these.
 
 | Choice | What to know |
 | --- | --- |
-| HD AI | Runs on your computer. It downloads a voice model the first time, which can take a few minutes |
+| HD AI | Runs on your computer. It downloads a voice model the first time, which can take a few minutes. After that it takes seconds |
 | Record Mic | Read each scene aloud from the screen |
 | Import File | Use an MP3, WAV or M4A you already have |
 

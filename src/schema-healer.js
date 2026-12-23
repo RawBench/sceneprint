@@ -691,6 +691,16 @@
     return base;
   }
 
+  function firstNumber(value) {
+    const found = String(value ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+    return found ? Number(found[0]) : 0;
+  }
+
+  // AI replies often use an emoji instead of a listed icon name.
+  function pickIcon(icon, fallback) {
+    return (SP.ACTORS && SP.ACTORS.includes(icon)) || SP.isEmoji(icon) ? icon : fallback;
+  }
+
   function defaultSeries(fallback) {
     return Array.isArray(fallback) && fallback.length >= 2
       ? fallback.map((pt, i) => ({
@@ -737,9 +747,9 @@
         break;
       }
       case 'counter_hero': {
-        data.value = isFinite(Number(rawData.value ?? s.value ?? 30)) ? Number(rawData.value ?? s.value ?? 30) : 30;
+        data.value = firstNumber(rawData.value ?? s.value);
         data.from = isFinite(Number(rawData.from ?? 0)) ? Number(rawData.from ?? 0) : 0;
-        data.unit = clampWords(rawData.unit ?? s.unit ?? 'fps', 3);
+        data.unit = clampWords(rawData.unit ?? s.unit ?? '', 3);
         data.prefix = String(rawData.prefix ?? '').slice(0, 4);
         data.sub = clampWords(rawData.sub || rawData.delta || '', 12);
         data.decimals = isFinite(Number(rawData.decimals)) ? clamp(Number(rawData.decimals), 0, 2) : (Number.isInteger(data.value) ? 0 : 1);
@@ -751,8 +761,8 @@
       case 'quote_cutout': {
         data.quote = String(rawData.quote || say).trim().slice(0, 175);
         data.highlight = clampWords(rawData.highlight || triggerWord, 6);
-        data.source = clampWords(rawData.source || 'Public Source', 4);
-        data.role = clampWords(rawData.role || rawData.meta || 'Verified excerpt', 4);
+        data.source = clampWords(rawData.source || '', 4);
+        data.role = clampWords(rawData.role || rawData.meta || '', 4);
         break;
       }
       case 'chat_exchange': {
@@ -773,9 +783,9 @@
         data.tiles = Array.isArray(rawData.tiles) && rawData.tiles.length >= 2
           ? rawData.tiles.slice(0, 5).map((t) => ({
               title: clampWords(t.title || 'Metric', 3),
-              value: clampWords(t.value || '99%', 3),
+              value: clampWords(t.value || '', 3),
               sub: String(t.sub || '').slice(0, 48),
-              icon: SP.ACTORS && SP.ACTORS.includes(t.icon) ? t.icon : 'bolt',
+              icon: pickIcon(t.icon, 'bolt'),
               highlight: Boolean(t.highlight),
             }))
           : [
@@ -789,7 +799,7 @@
       case 'code_diff': {
         data.file = String(rawData.file || 'cache.config.ts').slice(0, 42);
         data.lang = clampWords(rawData.lang || 'ts', 2);
-        data.badge = clampWords(rawData.badge || '-88% latency', 3);
+        data.badge = clampWords(rawData.badge || '', 3);
         data.lines = Array.isArray(rawData.lines) && rawData.lines.length >= 2
           ? rawData.lines.slice(0, 9).map((l) => ({
               type: ['del', 'add', 'ctx'].includes(l.type) ? l.type : 'ctx',
@@ -813,7 +823,7 @@
           ? rawData.results.slice(0, 3).map((r) => ({
               title: String(r.title || 'Result').slice(0, 52),
               url: String(r.url || 'docs.example.com').slice(0, 38),
-              meta: String(r.meta || 'Measured benchmark').slice(0, 48),
+              meta: String(r.meta || '').slice(0, 48),
             }))
           : [
               { title: 'Origin database sits 9,200 km away', url: 'perf.guide/latency', meta: 'Round-trip floor ~148 ms per request' },
@@ -829,7 +839,7 @@
               title: clampWords(c.title || 'Key point', 5),
               body: String(c.body || '').slice(0, 96),
               stat: clampWords(c.stat || '', 3),
-              icon: SP.ACTORS && SP.ACTORS.includes(c.icon) ? c.icon : 'star4',
+              icon: pickIcon(c.icon, 'star4'),
             }))
           : [
               { kicker: '01 · INPUT', title: 'One short prompt', body: 'Describe the idea once without writing animation code.', stat: '120 tok', icon: 'chat' },
@@ -954,25 +964,25 @@
         data.platform = clampWords(rawData.platform || 'Post', 2);
         data.text = String(rawData.text || say).slice(0, 190);
         data.highlight = clampWords(rawData.highlight || triggerWord, 6);
-        data.metrics = clampWords(rawData.metrics || '4.2K likes · 812 replies', 6);
+        data.metrics = clampWords(rawData.metrics || '', 6);
         data.time = clampWords(rawData.time || '2h ago', 3);
         break;
       }
       case 'split_slider': {
         data.beforeLabel = clampWords(rawData.beforeLabel || 'BEFORE', 2);
         data.afterLabel = clampWords(rawData.afterLabel || 'AFTER', 2);
-        data.beforeBig = clampWords(rawData.beforeBig || '148 ms', 3);
-        data.afterBig = clampWords(rawData.afterBig || '18 ms', 3);
-        data.beforeSub = clampWords(rawData.beforeSub || 'Origin round-trip', 4);
-        data.afterSub = clampWords(rawData.afterSub || 'Cached at edge', 4);
-        data.badge = clampWords(rawData.badge || '88% faster', 3);
+        data.beforeBig = clampWords(rawData.beforeBig || 'Before', 3);
+        data.afterBig = clampWords(rawData.afterBig || 'After', 3);
+        data.beforeSub = clampWords(rawData.beforeSub || '', 4);
+        data.afterSub = clampWords(rawData.afterSub || '', 4);
+        data.badge = clampWords(rawData.badge || '', 3);
         break;
       }
       case 'custom_stage': {
         const actors = Array.isArray(rawData.actors) && rawData.actors.length
           ? rawData.actors.slice(0, 18).map((a, i) => ({
               id: String(a.id || `a${i + 1}`),
-              icon: SP.ACTORS && SP.ACTORS.includes(a.icon) ? a.icon : (a.icon || 'document'),
+              icon: pickIcon(a.icon, 'document'),
               label: clampWords(a.label || '', 3),
               x: isFinite(Number(a.x)) ? clamp(Number(a.x), 8, 92) : 20 + (i % 4) * 20,
               y: isFinite(Number(a.y)) ? clamp(Number(a.y), 14, 86) : 50,
@@ -1038,7 +1048,7 @@
       case 'timeline_scroll': {
         data.events = Array.isArray(rawData.events) && rawData.events.length >= 2
           ? rawData.events.slice(0, 5).map((ev) => ({
-              date: clampWords(ev.date || '2025', 3),
+              date: clampWords(ev.date || '', 3),
               label: clampWords(ev.label || 'Milestone', 5),
               sub: clampWords(ev.sub || '', 18),
               highlight: Boolean(ev.highlight),
@@ -1053,7 +1063,7 @@
       }
       case 'radar_map': {
         data.hubLabel = clampWords(rawData.hubLabel || 'Origin', 2);
-        data.badge = clampWords(rawData.badge || '42 edge nodes', 3);
+        data.badge = clampWords(rawData.badge || '', 3);
         data.nodes = Array.isArray(rawData.nodes) && rawData.nodes.length >= 2
           ? rawData.nodes.slice(0, 6).map((n, i) => ({
               label: clampWords(n.label || `N${i + 1}`, 2),

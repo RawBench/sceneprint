@@ -15,8 +15,24 @@
     'wifi', 'cpu', 'git_branch', 'terminal_box', 'eye', 'camera', 'mic', 'heart',
   ];
 
+  function isEmoji(name) {
+    return typeof name === 'string' && name.length <= 12 && /\p{Extended_Pictographic}/u.test(name);
+  }
+
   function drawActorIcon(ctx, rawName, cx, cy, size, color, opts) {
     const o = opts || {};
+    if (isEmoji(rawName)) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (o.rotation) ctx.rotate(o.rotation);
+      ctx.font = `${Math.round(size * 0.8)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(rawName, 0, 0);
+      ctx.restore();
+      return;
+    }
     const name = ACTORS.includes(rawName) ? rawName : 'document';
     const r = size * 0.42;
     const lw = Math.max(2.2, size * 0.068);
@@ -648,5 +664,6 @@
 
   SP.ACTORS = ACTORS;
   SP.drawActorIcon = drawActorIcon;
+  SP.isEmoji = isEmoji;
   SP.drawCurvedConnector = drawCurvedConnector;
 })(window);
