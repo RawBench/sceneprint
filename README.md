@@ -31,9 +31,11 @@ The robot voice you hear at first is your browser reading along. It's only a pre
 
 | Choice | What to know |
 | --- | --- |
-| HD AI | Runs on your computer. It downloads a voice model the first time, which can take a few minutes. After that it takes seconds |
+| HD AI | Runs on your computer. It downloads a voice model the first time, which can take a few minutes. After that it's much quicker |
 | Record Mic | Read each scene aloud from the screen |
 | Import File | Use an MP3, WAV or M4A you already have |
+
+Chrome garbles this voice on some graphics cards. ScenePrint listens for that and makes the voice on your processor instead, which is slower but clean. If a bad one ever gets through, click **Sounds garbled?** under the progress bar.
 
 ## What it can't do
 

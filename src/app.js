@@ -147,6 +147,7 @@
     if (!prog) { wrap.hidden = true; return; }
     wrap.hidden = false;
     $('vp-label').textContent = prog.label || 'Processing…';
+    $('btn-voice-processor').hidden = !(prog.phase === 'ready' && prog.pct === 100 && SP.getAudioState().kokoroDevice === 'webgpu');
     const pct = SP.clamp(Math.round(prog.pct ?? 0), 0, 100);
     $('vp-pct').textContent = `${pct}%`;
     $('vp-fill').style.width = `${pct}%`;
@@ -744,6 +745,11 @@
       } catch (err) {
         showVoiceProgress({ phase: 'ready', pct: 0, label: err.message });
       }
+    };
+
+    $('btn-voice-processor').onclick = () => {
+      SP.useProcessorVoice(true);
+      $('btn-synth-voice').click();
     };
 
     // Mic Teleprompter Recorder

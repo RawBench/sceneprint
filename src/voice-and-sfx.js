@@ -511,10 +511,15 @@
     return out;
   }
 
-  // Kokoro's first samples can be garbage, up to millions of times full scale. Speech starts well after them.
-  function cleanModelAudio(samples, sr) {
-    const lead = Math.floor(sr * 0.01);
-    return samples.map((v, i) => (i < lead || !(Math.abs(v) <= 1) ? 0 : v));
+  // Some graphics cards run Kokoro wrong and return noise. The giveaway is samples far outside ±1, or no numbers at all.
+  function isBrokenVoice(samples) {
+    let peak = 0;
+    for (const v of samples) {
+      const a = Math.abs(v);
+      if (!(a <= 1.5)) return true;
+      if (a > peak) peak = a;
+    }
+    return peak < 0.01;
   }
 
   function trimSilenceSamples(samples, sr) {
@@ -575,66 +580,131 @@
     invalidateMixCache();
   }
 
-  async function ensureKokoroLoaded(onProgress) {
-    if (kokoroInstance) return kokoroInstance;
-    const emit = (p) => { if (onProgress) onProgress(p); };
-    emit({ phase: 'download', pct: 3, label: 'Loading Kokoro-82M runtime…' });
+  const KOKORO_JS = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+  const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+  const PROCESSOR_KEY = 'sceneprint-voice-on-processor';
 
-    let mod;
-    try {
-      mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
-    } catch (_) {
-      throw new Error('Could not reach kokoro-js CDN (offline or blocked). Use Record Mic or Import File offline.');
+  function prefersProcessor() {
+    try { return localStorage.getItem(PROCESSOR_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function useProcessorVoice(remember) {
+    if (remember) {
+      try { localStorage.setItem(PROCESSOR_KEY, '1'); } catch (_) { /* private window: it lasts until the page closes */ }
     }
+    kokoroDevice = 'wasm';
+    kokoroInstance = null;
+  }
 
-    const hasGpu = Boolean(navigator.gpu && (await navigator.gpu.requestAdapter().catch(() => null)));
-    kokoroDevice = hasGpu ? 'webgpu' : 'wasm';
-    const dtype = hasGpu ? 'fp32' : 'q8';
-
-    const fileBytes = {};
-    const progress_callback = (info) => {
-      if (!info) return;
-      const key = info.file || 'model';
-      if (typeof info.loaded === 'number' && typeof info.total === 'number' && info.total > 0) {
-        fileBytes[key] = { loaded: info.loaded, total: info.total };
-      } else if (typeof info.progress === 'number') {
-        fileBytes[key] = { loaded: info.progress, total: 100 };
-      }
+  function downloadMeter(emit) {
+    const files = {};
+    return (info) => {
+      if (!info || !(info.total > 10000)) return;
+      files[info.file || 'model'] = { loaded: info.loaded || 0, total: info.total };
       let loaded = 0, total = 0;
-      Object.values(fileBytes).forEach((fb) => { loaded += fb.loaded; total += fb.total; });
-      const pct = total > 0 ? Math.min(99, Math.max(4, Math.round((loaded / total) * 100))) : 10;
-      const loadedMB = total > 10000 ? (loaded / (1024 * 1024)).toFixed(1) : null;
-      const totalMB = total > 10000 ? (total / (1024 * 1024)).toFixed(1) : null;
-      const sizeStr = loadedMB && totalMB ? ` · ${loadedMB} / ${totalMB} MB` : '';
-      emit({
-        phase: 'download',
-        pct,
-        loadedMB,
-        totalMB,
-        label: `Downloading ${kokoroDevice.toUpperCase()} model: ${pct}%${sizeStr}`,
-      });
+      Object.values(files).forEach((f) => { loaded += f.loaded; total += f.total; });
+      const pct = Math.min(99, Math.max(4, Math.round((loaded / total) * 100)));
+      const loadedMB = (loaded / 1048576).toFixed(1), totalMB = (total / 1048576).toFixed(1);
+      emit({ phase: 'download', pct, loadedMB, totalMB, label: `Downloading the voice: ${pct}% · ${loadedMB} / ${totalMB} MB` });
     };
+  }
 
+  // Runs in a background helper, so the page keeps working while the processor speaks.
+  const VOICE_WORKER = `
+    import { KokoroTTS } from '${KOKORO_JS}';
+    let tts;
+    onmessage = async ({ data }) => {
+      try {
+        if (data.load) {
+          tts = await KokoroTTS.from_pretrained('${KOKORO_MODEL}', { dtype: 'q8', device: 'wasm', progress_callback: (info) => postMessage({ info: { file: info.file, loaded: info.loaded, total: info.total } }) });
+          postMessage({ ready: true });
+        } else {
+          const out = await tts.generate(data.text, data.options);
+          postMessage({ audio: out.audio, sampling_rate: out.sampling_rate }, [out.audio.buffer]);
+        }
+      } catch (err) { postMessage({ error: String((err && err.message) || err) }); }
+    };`;
+
+  async function startVoiceWorker(meter) {
+    const url = URL.createObjectURL(new Blob([VOICE_WORKER], { type: 'text/javascript' }));
+    const worker = new Worker(url, { type: 'module' });
+    const ask = (message) => new Promise((resolve, reject) => {
+      worker.onerror = (e) => reject(new Error(e.message || 'The voice helper could not start'));
+      worker.onmessage = ({ data }) => {
+        if (data.info) meter(data.info);
+        else if (data.error) reject(new Error(data.error));
+        else resolve(data);
+      };
+      worker.postMessage(message);
+    });
     try {
-      kokoroInstance = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-        dtype,
-        device: kokoroDevice,
-        progress_callback,
-      });
-    } catch (_) {
-      throw new Error('Could not download Kokoro-82M weights (offline or blocked). Use Record Mic or Import File offline.');
+      await ask({ load: true });
+    } catch (err) {
+      worker.terminate();
+      throw err;
+    } finally {
+      URL.revokeObjectURL(url);
     }
+    return { generate: (text, options) => ask({ text, options }) };
+  }
+
+  async function loadKokoro(emit, clipCount) {
+    const meter = downloadMeter(emit);
+    const onProcessor = kokoroDevice === 'wasm' || prefersProcessor();
+    const adapter = !onProcessor && navigator.gpu && (await navigator.gpu.requestAdapter().catch(() => null));
+    kokoroDevice = adapter ? 'webgpu' : 'wasm';
+    if (adapter) {
+      if (!kokoroInstance) {
+        const mod = await import(KOKORO_JS);
+        kokoroInstance = [await mod.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: 'fp32', device: 'webgpu', progress_callback: meter })];
+      }
+      return kokoroInstance;
+    }
+    // The first helper downloads the voice. The others find it saved in the browser.
+    if (!kokoroInstance) kokoroInstance = [await startVoiceWorker(meter)];
+    const wanted = Math.min(3, clipCount, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+    while (kokoroInstance.length < wanted) kokoroInstance.push(await startVoiceWorker(() => {}));
     return kokoroInstance;
+  }
+
+  // Turns lines into clips, on the graphics card when it works and on the processor when it doesn't.
+  async function speakLines(lines, emit) {
+    emit({ phase: 'download', pct: 3, label: 'Loading the voice…' });
+    let speakers;
+    try {
+      speakers = await loadKokoro(emit, lines.length);
+    } catch (_) {
+      if (kokoroDevice === 'webgpu') {
+        useProcessorVoice(false);
+        return speakLines(lines, emit);
+      }
+      throw new Error('Could not download the voice (offline or blocked). Use Record Mic or Import File offline.');
+    }
+    const clips = [];
+    let next = 0, done = 0, broken = false;
+    const say = () => emit({ phase: 'synth', pct: Math.round((done / lines.length) * 90), label: `Speaking line ${Math.min(done + 1, lines.length)} of ${lines.length}…` });
+    say();
+    await Promise.all(speakers.map(async (speaker) => {
+      while (next < lines.length && !broken) {
+        const i = next++;
+        const out = await speaker.generate(humanizeForSpeech(lines[i]), { voice: voiceConfig.voiceId, speed: voiceConfig.speed });
+        if (isBrokenVoice(out.audio)) { broken = true; return; }
+        const sr = out.sampling_rate || 24000;
+        clips[i] = { samples: trimSilenceSamples(out.audio, sr), sr };
+        done++;
+        say();
+      }
+    }));
+    if (!broken) return clips;
+    if (kokoroDevice === 'wasm') throw new Error('This browser could not make a clean voice. Use Record Mic or Import File.');
+    emit({ phase: 'download', pct: 3, label: 'Your graphics card garbles this voice. Using the processor…' });
+    useProcessorVoice(true);
+    return speakLines(lines, emit);
   }
 
   async function auditionKokoroVoice(sampleText, onProgress) {
     const emit = (p) => { if (onProgress) onProgress(p); };
-    const tts = await ensureKokoroLoaded(emit);
-    emit({ phase: 'synth', pct: 85, label: 'Generating 3s voice sample…' });
-    const text = humanizeForSpeech(sampleText || 'Compact blueprints render locked thirty frames per second right inside your browser.');
-    const out = await tts.generate(text, { voice: voiceConfig.voiceId, speed: voiceConfig.speed });
-    const sr = out.sampling_rate || 24000;
-    const trimmed = trimSilenceSamples(cleanModelAudio(out.audio, sr), sr);
+    const [{ samples: trimmed, sr }] = await speakLines([sampleText || 'Compact blueprints render locked thirty frames per second right inside your browser.'], emit);
     const offCtx = new OfflineAudioContext(2, Math.max(1, trimmed.length), sr);
     const rawBuf = offCtx.createBuffer(1, trimmed.length, sr);
     rawBuf.getChannelData(0).set(trimmed);
@@ -663,24 +733,13 @@
       onProgress(typeof p === 'string' ? { phase: 'synth', pct: 50, label: p } : p);
     };
 
-    const tts = await ensureKokoroLoaded(emit);
-    sceneClipMap = {};
-    const n = project.scenes.length;
-
-    for (let i = 0; i < n; i++) {
-      const sc = project.scenes[i];
-      const pct = Math.round((i / Math.max(1, n)) * 90);
-      emit({ phase: 'synth', pct, label: `Synthesizing scene ${i + 1} / ${n} (${kokoroDevice.toUpperCase()})…` });
-      const out = await tts.generate(humanizeForSpeech(sc.say), { voice: voiceConfig.voiceId, speed: voiceConfig.speed });
-      const sr = out.sampling_rate || 24000;
-      sceneClipMap[i] = { samples: trimSilenceSamples(cleanModelAudio(out.audio, sr), sr), sr };
-    }
+    sceneClipMap = Object.assign({}, await speakLines(project.scenes.map((sc) => sc.say), emit));
 
     audioMode = 'kokoro';
     customFileName = null;
     restitchSceneClips(project);
     await renderMasterMix(project, true);
-    emit({ phase: 'ready', pct: 100, label: `HD Voice ready (${kokoroDevice.toUpperCase()} · ${project.totalDurationSec.toFixed(1)}s · ${voiceConfig.tonePreset})` });
+    emit({ phase: 'ready', pct: 100, label: `HD voice ready · ${project.totalDurationSec.toFixed(1)}s` });
     return { durationSec: project.totalDurationSec, device: kokoroDevice };
   }
 
@@ -855,6 +914,7 @@
   SP.buildWaveformPeaks = buildWaveformPeaks;
   SP.auditionKokoroVoice = auditionKokoroVoice;
   SP.synthesizeKokoroVoice = synthesizeKokoroVoice;
+  SP.useProcessorVoice = useProcessorVoice;
   SP.startMicRecording = startMicRecording;
   SP.getMicLevel = getMicLevel;
   SP.stopMicRecordingForScene = stopMicRecordingForScene;
