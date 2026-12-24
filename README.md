@@ -1,10 +1,12 @@
 # ScenePrint
 
+[![An article about Voyager 1 turns into its animated film, then the camera pulls back to a wall of other films](./assets/hero.webp)](https://rawbench.github.io/sceneprint/)
+
 Turn an article into a short animated video, in your browser. It's free, and there's no account.
 
 **[Open ScenePrint](https://rawbench.github.io/sceneprint/)** in Chrome or Edge.
 
-![ScenePrint with a finished scene on the stage](./assets/workbench.png)
+Every film in the picture above was made with ScenePrint. The page and the camera move were added around them.
 
 ## Make your first video
 
@@ -14,6 +16,8 @@ Turn an article into a short animated video, in your browser. It's free, and the
 4. Copy the reply, paste it into the second box and click **Build timeline from reply**.
 5. Press **Play**. Click any scene to change its words, numbers, picture or layout.
 6. Click **Export MP4**.
+
+![ScenePrint with a finished scene on the stage](./assets/workbench.png)
 
 **Check every number before you share it.** The prompt tells the AI to use only facts from your page, but in our own tests it still made some up.
 
@@ -54,4 +58,6 @@ ScenePrint has no server and no tracking. Your text, pictures and video stay in 
 
 ## License
 
-[MIT](./LICENSE). The MP4 writer is [mp4-muxer](./vendor/mp4-muxer.LICENSE.txt) by Vanilagy, also MIT. The optional voice uses kokoro-js, Apache 2.0.
+[MIT](./LICENSE). The MP4 writer is [mp4-muxer](./vendor/mp4-muxer.LICENSE.txt) by Vanilagy, also MIT. The optional voice uses kokoro-js, Apache 2.0. Both are credited in [third-party notices](./THIRD_PARTY_NOTICES.md).
+
+The Voyager article text is from NASA and the picture is by NASA/JPL-Caltech. NASA has no part in this project.
