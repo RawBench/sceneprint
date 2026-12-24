@@ -1,6 +1,6 @@
 /* ScenePrint — Broadcast NLE Studio Chassis
  * DaVinci Resolve Cut Page × Linear × Teenage Engineering aesthetic.
- * Zero blue-purple gradients, zero emojis, hairline borders, tabular numerals.
+ * Dark studio palette, hairline borders, and tabular timecode numerals.
  */
 [hidden] { display: none !important; }
 :root {
@@ -102,8 +102,9 @@ html, body {
   font-size: 12px;
   font-weight: 600;
   padding: 4px 7px;
-  width: 185px;
-  min-width: 100px;
+  width: 215px;
+  min-width: 195px;
+  flex-shrink: 0;
 }
 .title-input:hover, .title-input:focus {
   background: var(--bg-well);

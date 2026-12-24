@@ -457,7 +457,7 @@
   DEFAULT_STYLES.sketch = DEFAULT_STYLES.whiteboard;
   DEFAULT_STYLES.terminal = DEFAULT_STYLES.briefing;
 
-  // 8 Named Smart Style Recipes (curated zero-slop combinations)
+  // 8 Named Smart Style Recipes (curated high-contrast combinations)
   const STYLE_RECIPES = [
     {
       id: 'vercel_bento',
@@ -1304,7 +1304,7 @@ FILM RULES:
 
 25 AVAILABLE SHOT TYPES ("verb" + "data" keys):
 - Hooks:
-  1. kinetic_slam: { lines: [1-2 punchy lines], accentWord, sub, bgMode: "auto|accent|ink|bg" }
+  1. kinetic_slam: { lines: [1-2 punchy lines], accentWord, sub, bgMode: "auto|bg" }
   2. counter_hero: { from, value, prefix, unit, sub, sparkline: [only if the source lists the values] }
   3. quote_cutout: { quote, highlight, source, role }
   4. chat_exchange: { messages: [{ from: "user|ai", name, text }] }

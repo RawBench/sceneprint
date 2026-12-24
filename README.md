@@ -55,6 +55,7 @@ ScenePrint has no server and no tracking. Your text, pictures and video stay in 
 - **With Ollama.** The Local Ollama tab talks to a model on your own computer. Start it with `OLLAMA_ORIGINS=https://rawbench.github.io` so that only this page can reach it.
 - **With a coding agent.** Copy [SKILL.md](./SKILL.md) to `~/.claude/skills/sceneprint/SKILL.md`.
 - **By hand.** Every scene and field is listed in the [schema](./docs/SCHEMA.md). There are finished files in [examples](./examples/).
+- **Run the checks.** `node --test tests/verify.js` checks the blueprints, styles and parser with no packages to install.
 
 ## License
 

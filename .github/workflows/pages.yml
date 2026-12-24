@@ -3,6 +3,8 @@ name: Deploy ScenePrint to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run zero-dependency studio checks
+        run: node --test tests/verify.js
+
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,12 +39,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Stage static site bundle
+        run: |
+          mkdir -p _site
+          cp -r index.html styles.css manifest.json .nojekyll LICENSE THIRD_PARTY_NOTICES.md SKILL.md assets cartridges docs examples src vendor _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload static studio bundle
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

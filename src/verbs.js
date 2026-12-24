@@ -169,7 +169,7 @@
     let hiBg = style.accent;
     let hiFg = SP.relativeLuminance(hiBg) > 0.34 ? '#101114' : '#ffffff';
 
-    if (mode === 'accent' || (mode === 'auto' && idx % 2 === 0)) {
+    if (mode === 'accent') {
       bg = style.accent;
       fg = SP.relativeLuminance(bg) > 0.34 ? '#101114' : '#ffffff';
       hiBg = fg;
@@ -180,7 +180,9 @@
     }
 
     ctx.save();
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, L.W, L.H);
+    if (mode === 'accent' || mode === 'ink' || mode === 'bg') {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, L.W, L.H);
+    }
     ctx.save();
     ctx.globalAlpha = 0.08; ctx.fillStyle = fg;
     ctx.font = `800 ${L.portrait ? 480 : 540}px ${fonts.display}`; ctx.textAlign = 'right';

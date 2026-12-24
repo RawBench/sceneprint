@@ -1,6 +1,6 @@
 /* ScenePrint — Drop-One-Image Style DNA Engine
  * Extracts harmonious, WCAG-compliant palettes locally in < 25ms via k-means (fixed seed).
- * Automatically guards against muddy neon blue-purple "AI slop" palettes.
+ * Automatically shifts oversaturated blue-violet accents toward warm high-contrast tones.
  */
 (function (root) {
   'use strict';
@@ -62,7 +62,7 @@
     );
   }
 
-  function isAiSlopPurple(hex) {
+  function isOversaturatedViolet(hex) {
     const { r, g, b } = SP.hexToRgb(hex);
     const { h, s } = rgbToHsl(r, g, b);
     return s > 0.35 && h >= 235 && h <= 300;
@@ -169,8 +169,8 @@
       .sort((a, b) => (b.sat * (1 - Math.abs(b.lum - 0.5))) - (a.sat * (1 - Math.abs(a.lum - 0.5))));
     let accent = (accentCandidates[0] || { hex: '#ff5a1f' }).hex;
     let guardTriggered = false;
-    if (!allowNeonPurple && isAiSlopPurple(accent)) {
-      // Shift away from generic violet/indigo slop toward crisp warm amber/vermilion or emerald
+    if (!allowNeonPurple && isOversaturatedViolet(accent)) {
+      // Shift oversaturated violet/indigo toward warm vermilion for dark-studio legibility
       const shifted = hslToRgb(22, 0.82, 0.56);
       accent = rgbToHex(shifted.r, shifted.g, shifted.b);
       guardTriggered = true;
@@ -288,5 +288,5 @@
   SP.parseStyleCartridge = parseStyleCartridge;
   SP.ensureContrast = ensureContrast;
   SP.mixHex = mixHex;
-  SP.isAiSlopPurple = isAiSlopPurple;
+  SP.isOversaturatedViolet = isOversaturatedViolet;
 })(window);

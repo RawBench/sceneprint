@@ -324,7 +324,7 @@
       g.addColorStop(1, 'rgba(0,0,0,0.48)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
     } else if (bgMode === 'aurora_mesh') {
-      // Modern dark mesh using accent + clean cool-teal or warm-amber complement (ZERO violet slop!)
+      // Modern dark mesh using accent + clean cool-teal or warm-amber complement (balanced teal or warm-amber complement)
       const isWarm = accentRgb.r > accentRgb.b + 40;
       const comp = isWarm ? { r: 16, g: 185, b: 129 } : { r: 245, g: 158, b: 11 };
       const orbs = [

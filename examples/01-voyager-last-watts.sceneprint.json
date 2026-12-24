@@ -1,0 +1,121 @@
+{
+  "schema": "sceneprint/v3",
+  "title": "Voyager 1: The Last Watts",
+  "aspect": "16:9",
+  "style": {
+    "medium": "cinema",
+    "bgMode": "aurora_mesh",
+    "transition": "camera_glide",
+    "textMotion": "glide_minimal",
+    "finish": "film_grain",
+    "bg": "#0d0b0a",
+    "surface": "#191614",
+    "ink": "#f4eee4",
+    "muted": "#9e958a",
+    "accent": "#e09f3e",
+    "fontPair": "italic_press",
+    "camera": "drift",
+    "fpsFeel": "smooth30"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "verb": "kinetic_slam",
+      "headline": "15 BILLION MILES. ONE LAST CHOICE.",
+      "tag": "INTERSTELLAR",
+      "say": "Fifteen billion miles from Earth, Voyager 1 is running dangerously low on power.",
+      "triggerWord": "power",
+      "data": {
+        "lines": [
+          "15 BILLION MILES.",
+          "POWER IS RUNNING OUT."
+        ],
+        "accentWord": "OUT",
+        "sub": "Humanity’s farthest spacecraft faces a hard energy choice",
+        "bgMode": "auto"
+      }
+    },
+    {
+      "id": "S02",
+      "verb": "device_spotlight",
+      "headline": "The instrument that ran for 49 years",
+      "tag": "1977–2026",
+      "transition": "iris_circle",
+      "say": "Since 1977, its charged-particle detector has measured cosmic rays across the solar system and beyond.",
+      "triggerWord": "measured",
+      "data": {
+        "chrome": "browser",
+        "url": "science.nasa.gov/blogs/voyager",
+        "docTitle": "NASA / JPL — Voyager 1 LECP",
+        "docSubtitle": "Low-Energy Charged Particles experiment",
+        "docLines": [
+          "Launched aboard Voyager 1 in September 1977",
+          "Operated almost continuously for nearly 49 years",
+          "Shut off April 17, 2026 to conserve electrical power"
+        ],
+        "highlightLine": 2,
+        "callout": "highlighter",
+        "focusRect": [0.05, 0.56, 0.9, 0.24],
+        "badge": "NASA / JPL"
+      }
+    },
+    {
+      "id": "S03",
+      "verb": "counter_hero",
+      "headline": "Every watt matters",
+      "tag": "POWER LOSS",
+      "transition": "zoom_through",
+      "say": "Both Voyagers lose about four watts every single year as their plutonium generators decay.",
+      "triggerWord": "four",
+      "data": {
+        "from": 12,
+        "value": 4,
+        "prefix": "",
+        "unit": "WATTS",
+        "sub": "lost every single year",
+        "decimals": 0,
+        "sparkline": [12, 10, 9, 8, 7, 6, 5, 4]
+      }
+    },
+    {
+      "id": "S04",
+      "verb": "custom_stage",
+      "headline": "Engineers act before fault protection trips",
+      "tag": "COMMAND",
+      "transition": "camera_glide",
+      "say": "Mission engineers sent a twenty-three-hour radio command to shut LECP down safely.",
+      "triggerWord": "shut",
+      "data": {
+        "caption": "Planned shutdown preserves the remaining interstellar instruments",
+        "actors": [
+          { "id": "jpl", "icon": "compass", "label": "JPL Control", "x": 18, "y": 48, "size": 96, "tone": "accent", "enter": "pop", "onTrigger": "pulse" },
+          { "id": "sig", "icon": "wifi", "label": "23h Radio Link", "x": 48, "y": 48, "size": 84, "tone": "ink", "enter": "pop", "onTrigger": "glow" },
+          { "id": "v1", "icon": "rocket", "label": "Voyager 1", "x": 79, "y": 38, "size": 104, "tone": "ok", "enter": "pop", "onTrigger": "glow" },
+          { "id": "lecp", "icon": "cpu", "label": "LECP Off", "x": 79, "y": 73, "size": 74, "tone": "muted", "enter": "drop", "onTrigger": "dim" }
+        ],
+        "links": [
+          { "from": "jpl", "to": "sig", "label": "command" },
+          { "from": "sig", "to": "v1", "label": "15B miles" },
+          { "from": "v1", "to": "lecp", "label": "saved watts", "dashed": true }
+        ]
+      }
+    },
+    {
+      "id": "S05",
+      "verb": "timeline_scroll",
+      "headline": "The mission continues beyond the solar system",
+      "tag": "STILL ACTIVE",
+      "transition": "ribbon_wipe",
+      "say": "Two science instruments keep sending interstellar data while a half-watt motor stays warm.",
+      "triggerWord": "keep",
+      "data": {
+        "events": [
+          { "date": "1977", "label": "Voyager 1 Launches", "sub": "Begins grand tour toward interstellar space" },
+          { "date": "FEB 27, 2026", "label": "Roll Maneuver Power Dip", "sub": "Reveals tight electrical margin" },
+          { "date": "APR 17, 2026", "label": "LECP Powered Down", "sub": "Planned shutdown protects spacecraft", "highlight": true },
+          { "date": "TODAY", "label": "Two Instruments Active", "sub": "Magnetic field and plasma wave science continue", "highlight": true }
+        ]
+      }
+    }
+  ]
+}
